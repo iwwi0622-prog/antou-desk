@@ -16,7 +16,7 @@ export const NotePadDispenser: React.FC<NotePadDispenserProps> = ({
   onClickTearNote,
   onStartDragTearNote,
 }) => {
-  const theme = NOTE_COLORS[selectedColor];
+  const theme = NOTE_COLORS[selectedColor] ?? NOTE_COLORS.yellow;
   const pressRef = useRef<{
     active: boolean;
     startX: number;
@@ -65,7 +65,6 @@ export const NotePadDispenser: React.FC<NotePadDispenserProps> = ({
     '--pad-paper-bottom': theme.paperBottom,
     '--pad-adhesive': theme.adhesive,
     '--pad-curl': theme.curl,
-    '--pad-border': theme.border,
     '--pad-ink': theme.ink,
     '--pad-muted': theme.mutedInk,
   } as React.CSSProperties;

@@ -1,16 +1,8 @@
-export type NoteColorId = 'butter' | 'paper' | 'sakura' | 'mint' | 'sky';
+export type NoteColorId = 'yellow' | 'mint' | 'sky' | 'pink' | 'lavender' | 'peach';
 
 export type LineKind = 'text' | 'todo';
 
-export type StickerId =
-  | 'star'
-  | 'sprout'
-  | 'cat'
-  | 'coffee'
-  | 'bolt'
-  | 'heart'
-  | 'sun'
-  | 'frog';
+export type PinAccessory = 'none' | 'pushpin' | 'clip' | 'tape';
 
 export interface NoteLine {
   id: string;
@@ -30,8 +22,8 @@ export interface StickyNote {
   minHeight: number;
   rotation: number; // degrees
   zIndex: number;
-  pinned: boolean; // colorful washi tape strip across top
-  sticker?: StickerId | null; // hand-drawn ink doodle sticker stamped on the note
+  pinned: boolean; // legacy compat
+  accessory?: PinAccessory; // realistic red pushpin, metallic paperclip, or translucent tape tab
   createdAt: number;
   updatedAt: number;
   justTorn?: boolean;
@@ -42,7 +34,7 @@ export interface TrashedNote {
   trashedAt: number;
 }
 
-export type ZoneStyleId = 'paper' | 'grid' | 'cream' | 'blush';
+export type ZoneStyleId = 'canvas' | 'warm' | 'cool' | 'slate';
 
 export interface DeskZone {
   id: string;
@@ -72,7 +64,6 @@ export interface ColorTheme {
   paperBottom: string;
   adhesive: string;
   curl: string;
-  border: string;
   ink: string;
   mutedInk: string;
   checkboxAccent: string;

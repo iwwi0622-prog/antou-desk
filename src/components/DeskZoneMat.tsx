@@ -20,7 +20,7 @@ export const DeskZoneMat: React.FC<DeskZoneMatProps> = ({
   onUpdateZone,
   onDeleteZone,
 }) => {
-  const palette = ZONE_STYLES[zone.style] ?? ZONE_STYLES.paper;
+  const palette = ZONE_STYLES[zone.style] ?? ZONE_STYLES.canvas;
   const [editingTitle, setEditingTitle] = useState(false);
   const [draftTitle, setDraftTitle] = useState(zone.title);
 
@@ -54,8 +54,8 @@ export const DeskZoneMat: React.FC<DeskZoneMatProps> = ({
     const dx = e.clientX - state.startX;
     const dy = e.clientY - state.startY;
     onUpdateZone(zone.id, {
-      x: Math.max(24, state.origX + dx),
-      y: Math.max(72, state.origY + dy),
+      x: Math.max(20, state.origX + dx),
+      y: Math.max(70, state.origY + dy),
     });
   };
 
@@ -110,24 +110,20 @@ export const DeskZoneMat: React.FC<DeskZoneMatProps> = ({
     height: `${zone.height}px`,
     backgroundColor: palette.bg,
     '--zone-border': palette.border,
+    '--zone-pill-bg': palette.pillBg,
+    '--zone-pill-text': palette.pillText,
     '--zone-label': palette.label,
     '--zone-sub-label': palette.subLabel,
     '--zone-badge-bg': palette.badgeBg,
-    '--zone-tape-bg': palette.tapeBg,
     '--zone-glow': palette.glow,
   } as React.CSSProperties;
 
   return (
     <section
-      className={`desk-zone-mat pattern-${palette.pattern} ${
-        isDropTarget ? 'is-drop-target' : ''
-      }`}
+      className={`desk-zone-mat ${isDropTarget ? 'is-drop-target' : ''}`}
       style={styleVars}
-      aria-label={`分区纸板：${zone.title}`}
+      aria-label={`分区：${zone.title}`}
     >
-      {/* Translucent masking tape holding the sheet down on the cutting mat */}
-      <div className="zone-masking-tape" aria-hidden="true" />
-
       <div
         className="desk-zone-header"
         onPointerDown={handleHeaderPointerDown}
@@ -136,6 +132,8 @@ export const DeskZoneMat: React.FC<DeskZoneMatProps> = ({
         onPointerCancel={handlePointerEnd}
       >
         <div className="desk-zone-title-wrap">
+          {zone.subtitle && <span className="desk-zone-tag">{zone.subtitle}</span>}
+
           {editingTitle ? (
             <input
               className="desk-zone-title-input"
@@ -163,15 +161,14 @@ export const DeskZoneMat: React.FC<DeskZoneMatProps> = ({
               {zone.title}
             </h2>
           )}
-          {zone.subtitle && <span className="desk-zone-subtitle">{zone.subtitle}</span>}
         </div>
 
         <div className="desk-zone-meta">
           <span className="desk-zone-count">
             {noteCount === 0
-              ? '空着'
+              ? '0'
               : pendingCount > 0
-                ? `${noteCount} 张 · ${pendingCount} 项待办`
+                ? `${noteCount} 张 · ${pendingCount} 待办`
                 : `${noteCount} 张`}
           </span>
 
@@ -184,7 +181,7 @@ export const DeskZoneMat: React.FC<DeskZoneMatProps> = ({
             }}
             title="重命名分区"
           >
-            <Pencil size={13} />
+            <Pencil size={12.5} />
           </button>
 
           {!zone.builtIn && (
@@ -192,9 +189,9 @@ export const DeskZoneMat: React.FC<DeskZoneMatProps> = ({
               type="button"
               className="desk-zone-action-btn"
               onClick={() => onDeleteZone(zone.id)}
-              title="撤掉这张纸板（便签会留在切割垫上）"
+              title="删除此分区（便签会留在画布上）"
             >
-              <Trash2 size={13} />
+              <Trash2 size={12.5} />
             </button>
           )}
         </div>
@@ -206,7 +203,7 @@ export const DeskZoneMat: React.FC<DeskZoneMatProps> = ({
         onPointerMove={handleResizePointerMove}
         onPointerUp={handlePointerEnd}
         onPointerCancel={handlePointerEnd}
-        title="拖动调整纸板大小"
+        title="拖动调整分区大小"
       />
     </section>
   );

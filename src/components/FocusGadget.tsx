@@ -23,9 +23,9 @@ import { deskSound } from '../utils/sound';
 export type PomodoroMode = 'focus' | 'short' | 'long';
 
 const MODE_CONFIG: Record<PomodoroMode, { label: string; minutes: number; accent: string }> = {
-  focus: { label: '专注', minutes: 25, accent: '#D9483B' },
-  short: { label: '短休', minutes: 5, accent: '#2D8A61' },
-  long: { label: '长休', minutes: 15, accent: '#3675B5' },
+  focus: { label: '专注', minutes: 25, accent: '#F25022' },
+  short: { label: '短休', minutes: 5, accent: '#10B981' },
+  long: { label: '长休', minutes: 15, accent: '#3B82F6' },
 };
 
 const TRACK_OPTIONS: { id: AmbientTrackId; label: string; Icon: LucideIcon }[] = [
@@ -332,10 +332,11 @@ export const FocusGadget: React.FC<FocusGadgetProps> = ({
       >
         <div className="focus-deck-grip-left">
           <GripHorizontal size={13} />
-          <span className="focus-deck-badge">FOCUS RADIO</span>
+          <span className="braun-speaker-dots" aria-hidden="true" />
+          <span className="focus-deck-badge">FOCUS · 01</span>
           {completedToday > 0 && (
             <span className="focus-pomo-tally" title="今日已完成番茄轮次">
-              今日已完成 {completedToday} 轮
+              {completedToday} DONE
             </span>
           )}
         </div>

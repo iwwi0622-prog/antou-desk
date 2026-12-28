@@ -54,10 +54,10 @@ function findZoneForPoint(zones: DeskZone[], cx: number, cy: number): DeskZone |
 }
 
 const ZONE_STYLE_LABELS: { id: ZoneStyleId; name: string }[] = [
-  { id: 'paper', name: '点阵白纸' },
-  { id: 'grid', name: '方格稿纸' },
-  { id: 'cream', name: '暖米纸张' },
-  { id: 'blush', name: '浅樱纸张' },
+  { id: 'canvas', name: '纯白画板' },
+  { id: 'cool', name: '冷灰蓝' },
+  { id: 'warm', name: '暖白纸' },
+  { id: 'slate', name: '中性灰' },
 ];
 
 export default function App() {
@@ -88,8 +88,8 @@ export default function App() {
   });
 
   const [fontPreset, setFontPreset] = useState<FontPresetId>(() => {
-    const saved = loadFromStorage<FontPresetId>('antou_craft_font_v1');
-    return saved ?? 'rounded';
+    const saved = loadFromStorage<FontPresetId>('antou_figjam_font_v3');
+    return saved ?? 'heiti';
   });
 
   const [focusCollapsed, setFocusCollapsed] = useState<boolean>(false);
@@ -100,7 +100,7 @@ export default function App() {
     activeTrackCount: 0,
   });
 
-  const [padColor, setPadColor] = useState<NoteColorId>('butter');
+  const [padColor, setPadColor] = useState<NoteColorId>('yellow');
   const [searchQuery, setSearchQuery] = useState('');
   const [colorFilter, setColorFilter] = useState<NoteColorId | null>(null);
   const [autoFocusNoteId, setAutoFocusNoteId] = useState<string | null>(null);
@@ -120,7 +120,7 @@ export default function App() {
   const [showAddZone, setShowAddZone] = useState(false);
   const [newZoneTitle, setNewZoneTitle] = useState('');
   const [newZoneSubtitle, setNewZoneSubtitle] = useState('');
-  const [newZoneStyle, setNewZoneStyle] = useState<ZoneStyleId>('paper');
+  const [newZoneStyle, setNewZoneStyle] = useState<ZoneStyleId>('canvas');
   const [showHelp, setShowHelp] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
@@ -174,7 +174,7 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem('antou_craft_font_v1', JSON.stringify(fontPreset));
+      localStorage.setItem('antou_figjam_font_v3', JSON.stringify(fontPreset));
     } catch {
       // ignore
     }

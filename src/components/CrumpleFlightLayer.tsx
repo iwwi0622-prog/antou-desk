@@ -12,7 +12,7 @@ export const CrumpleFlightLayer: React.FC<CrumpleFlightLayerProps> = ({ flights 
   return (
     <div className="crumple-flight-layer" aria-hidden="true">
       {flights.map((flight) => {
-        const theme = NOTE_COLORS[flight.color];
+        const theme = NOTE_COLORS[flight.color] ?? NOTE_COLORS.yellow;
         const vars = {
           '--start-x': `${flight.startX}px`,
           '--start-y': `${flight.startY}px`,

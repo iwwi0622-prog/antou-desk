@@ -69,7 +69,7 @@ export const WasteBasket: React.FC<WasteBasketProps> = ({
               </div>
             ) : (
               trashedNotes.map(({ note }) => {
-                const theme = NOTE_COLORS[note.color] ?? NOTE_COLORS.butter;
+                const theme = NOTE_COLORS[note.color] ?? NOTE_COLORS.yellow;
                 const preview = note.lines
                   .map((l) => l.text.trim())
                   .filter(Boolean)
@@ -125,7 +125,7 @@ export const WasteBasket: React.FC<WasteBasketProps> = ({
       >
         {visibleBalls.map((item, idx) => {
           const pos = BALL_POSITIONS[idx];
-          const theme = NOTE_COLORS[item.note.color] ?? NOTE_COLORS.butter;
+          const theme = NOTE_COLORS[item.note.color] ?? NOTE_COLORS.yellow;
           return (
             <span
               key={item.note.id}

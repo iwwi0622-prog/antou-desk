@@ -5,13 +5,17 @@ import {
   Copy,
   Palette,
   Paperclip,
-  Smile,
   Trash2,
 } from 'lucide-react';
-import { COLOR_ORDER, NOTE_COLORS, STICKER_ORDER, uid } from '../constants';
-import { NoteColorId, NoteLine, StickerId, StickyNote } from '../types';
+import {
+  ACCESSORY_CYCLE,
+  ACCESSORY_LABELS,
+  COLOR_ORDER,
+  NOTE_COLORS,
+  uid,
+} from '../constants';
+import { NoteColorId, NoteLine, PinAccessory, StickyNote } from '../types';
 import { deskSound } from '../utils/sound';
-import { DoodleSticker } from './DoodleSticker';
 
 interface AutoGrowTextareaProps {
   value: string;
@@ -102,13 +106,14 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({
   onDuplicateNote,
   onTrashNote,
 }) => {
-  const theme = NOTE_COLORS[note.color] ?? NOTE_COLORS.butter;
+  const theme = NOTE_COLORS[note.color] ?? NOTE_COLORS.yellow;
+  const accessory: PinAccessory = note.accessory ?? (note.pinned ? 'pushpin' : 'none');
   const cardRef = useRef<HTMLElement | null>(null);
   const titleInputRef = useRef<HTMLInputElement | null>(null);
   const lineRefs = useRef<Record<string, HTMLTextAreaElement | null>>({});
 
   const [isDraggingLocal, setIsDraggingLocal] = useState(false);
-  const [openMenu, setOpenMenu] = useState<'none' | 'color' | 'sticker'>('none');
+  const [showColorMenu, setShowColorMenu] = useState(false);
   const [pendingFocusLineId, setPendingFocusLineId] = useState<string | null>(null);
 
   const dragRef = useRef<{
@@ -144,22 +149,33 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({
   }, [pendingFocusLineId, note.lines]);
 
   useEffect(() => {
-    if (openMenu === 'none') return;
+    if (!showColorMenu) return;
     const handleOutside = (e: PointerEvent) => {
       if (cardRef.current && !cardRef.current.contains(e.target as Node)) {
-        setOpenMenu('none');
+        setShowColorMenu(false);
       }
     };
     window.addEventListener('pointerdown', handleOutside);
     return () => window.removeEventListener('pointerdown', handleOutside);
-  }, [openMenu]);
+  }, [showColorMenu]);
+
+  const handleCycleAccessory = () => {
+    const idx = ACCESSORY_CYCLE.indexOf(accessory);
+    const next = ACCESSORY_CYCLE[(idx + 1) % ACCESSORY_CYCLE.length];
+    deskSound.playPenTick(next !== 'none');
+    onUpdateNote(note.id, {
+      accessory: next,
+      pinned: next !== 'none',
+      updatedAt: Date.now(),
+    });
+  };
 
   const handleDragPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
     if ((e.target as HTMLElement).closest('button')) return;
     e.stopPropagation();
     onBringToFront(note.id);
-    setOpenMenu('none');
+    setShowColorMenu(false);
     e.currentTarget.setPointerCapture(e.pointerId);
     dragRef.current = {
       startX: e.clientX,
@@ -204,8 +220,8 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({
   const handleResizePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const state = resizeRef.current;
     if (!state) return;
-    const nextW = Math.max(196, Math.min(420, state.origW + (e.clientX - state.startX)));
-    const nextH = Math.max(145, Math.min(520, state.origH + (e.clientY - state.startY)));
+    const nextW = Math.max(194, Math.min(420, state.origW + (e.clientX - state.startX)));
+    const nextH = Math.max(142, Math.min(520, state.origH + (e.clientY - state.startY)));
     onUpdateNote(note.id, { width: Math.round(nextW), minHeight: Math.round(nextH) });
   };
 
@@ -357,7 +373,6 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({
     '--note-paper-bottom': theme.paperBottom,
     '--note-adhesive': theme.adhesive,
     '--note-curl': theme.curl,
-    '--note-border': theme.border,
     '--note-ink': theme.ink,
     '--note-muted-ink': theme.mutedInk,
     '--note-checkbox-accent': theme.checkboxAccent,
@@ -370,44 +385,69 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({
       className={`sticky-note ${isDragging ? 'is-dragging' : ''} ${
         isOverTrash ? 'is-over-trash' : ''
       } ${isDimmed ? 'is-dimmed' : ''} ${note.justTorn ? 'just-torn' : ''} ${
-        openMenu !== 'none' ? 'is-menu-open' : ''
+        showColorMenu ? 'is-menu-open' : ''
       }`}
       style={cardVars}
       onPointerDown={() => onBringToFront(note.id)}
       aria-label={note.title || '便签纸'}
     >
-      {/* Translucent colorful washi tape holding the sticky note */}
-      {note.pinned && (
+      {/* Realistic industrial stationery accessories */}
+      {accessory === 'pushpin' && (
         <button
           type="button"
-          className="sticky-washi-tape"
+          className="sticky-acc-pushpin"
           onClick={(e) => {
             e.stopPropagation();
-            onUpdateNote(note.id, { pinned: false });
+            handleCycleAccessory();
           }}
-          title="撕掉和纸胶带"
-          aria-label="已贴和纸胶带，点击揭掉"
+          title="红色图钉（点击切换固定件）"
+          aria-label="切换固定件"
         />
       )}
 
-      {/* Hand-drawn die-cut vinyl doodle sticker on top-right corner */}
-      {note.sticker && (
+      {accessory === 'clip' && (
         <button
           type="button"
-          className="sticky-sticker-badge"
+          className="sticky-acc-clip"
           onClick={(e) => {
             e.stopPropagation();
-            onBringToFront(note.id);
-            setOpenMenu((prev) => (prev === 'sticker' ? 'none' : 'sticker'));
+            handleCycleAccessory();
           }}
-          title="点击更换或移除手绘贴纸"
-          aria-label="更换贴纸"
+          title="金属回形针（点击切换固定件）"
+          aria-label="切换固定件"
         >
-          <DoodleSticker id={note.sticker} size={36} />
+          <svg viewBox="0 0 24 38" width="20" height="32" fill="none">
+            <path
+              d="M7 11 V27 C7 31 10 34 14 34 C18 34 21 31 21 27 V9 C21 4.5 17.5 1.5 13 1.5 C8.5 1.5 5 4.5 5 9 V24 C5 26.8 7.2 29 10 29 C12.8 29 15 26.8 15 24 V11"
+              stroke="#68707A"
+              strokeWidth="2.3"
+              strokeLinecap="round"
+            />
+            <path
+              d="M7 11 V27 C7 31 10 34 14 34 C18 34 21 31 21 27 V9 C21 4.5 17.5 1.5 13 1.5"
+              stroke="#DCE2E8"
+              strokeWidth="0.9"
+              strokeLinecap="round"
+              opacity="0.85"
+            />
+          </svg>
         </button>
       )}
 
-      {/* Top adhesive drag strip */}
+      {accessory === 'tape' && (
+        <button
+          type="button"
+          className="sticky-acc-tape"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleCycleAccessory();
+          }}
+          title="工业色标胶贴（点击切换固定件）"
+          aria-label="切换固定件"
+        />
+      )}
+
+      {/* Top subtle adhesive drag zone */}
       <div
         className="sticky-adhesive-bar"
         onPointerDown={handleDragPointerDown}
@@ -416,31 +456,17 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({
         onPointerCancel={handleDragPointerUp}
         title="按住拖动便签"
       >
-        <div style={{ width: '24px' }} />
-
         <div className="sticky-bar-actions">
           <button
             type="button"
-            className={`note-mini-btn ${note.pinned ? 'active' : ''}`}
+            className={`note-mini-btn ${accessory !== 'none' ? 'active' : ''}`}
             onClick={(e) => {
               e.stopPropagation();
-              onUpdateNote(note.id, { pinned: !note.pinned });
+              handleCycleAccessory();
             }}
-            title={note.pinned ? '撕掉和纸胶带' : '贴一条和纸胶带'}
+            title={`当前：${ACCESSORY_LABELS[accessory]}（点击切换图钉/回形针/胶贴）`}
           >
             <Paperclip size={13} />
-          </button>
-
-          <button
-            type="button"
-            className={`note-mini-btn ${note.sticker ? 'active' : ''}`}
-            onClick={(e) => {
-              e.stopPropagation();
-              setOpenMenu((prev) => (prev === 'sticker' ? 'none' : 'sticker'));
-            }}
-            title="贴一枚手绘贴纸"
-          >
-            <Smile size={13} />
           </button>
 
           <button
@@ -448,9 +474,9 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({
             className="note-mini-btn"
             onClick={(e) => {
               e.stopPropagation();
-              setOpenMenu((prev) => (prev === 'color' ? 'none' : 'color'));
+              setShowColorMenu((prev) => !prev);
             }}
-            title="换一张纸色"
+            title="更换便利贴颜色"
           >
             <Palette size={13} />
           </button>
@@ -462,7 +488,7 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({
               e.stopPropagation();
               onDuplicateNote(note.id);
             }}
-            title="再抄一张一样的"
+            title="复制一张"
           >
             <Copy size={13} />
           </button>
@@ -481,7 +507,7 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({
         </div>
       </div>
 
-      {openMenu === 'color' && (
+      {showColorMenu && (
         <div
           className="note-color-popover"
           onPointerDown={(e) => e.stopPropagation()}
@@ -497,51 +523,11 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({
                 title={c.name}
                 onClick={() => {
                   onUpdateNote(note.id, { color: colorId, updatedAt: Date.now() });
-                  setOpenMenu('none');
+                  setShowColorMenu(false);
                 }}
               />
             );
           })}
-        </div>
-      )}
-
-      {openMenu === 'sticker' && (
-        <div
-          className="note-sticker-popover"
-          onPointerDown={(e) => e.stopPropagation()}
-          role="menu"
-          aria-label="选择手绘贴纸"
-        >
-          {STICKER_ORDER.map(({ id, label }) => (
-            <button
-              key={id}
-              type="button"
-              className={`note-sticker-option ${note.sticker === id ? 'selected' : ''}`}
-              title={label}
-              onClick={() => {
-                deskSound.playPaperDrop();
-                onUpdateNote(note.id, {
-                  sticker: id as StickerId,
-                  updatedAt: Date.now(),
-                });
-                setOpenMenu('none');
-              }}
-            >
-              <DoodleSticker id={id} size={28} />
-            </button>
-          ))}
-          {note.sticker && (
-            <button
-              type="button"
-              className="note-sticker-clear"
-              onClick={() => {
-                onUpdateNote(note.id, { sticker: null, updatedAt: Date.now() });
-                setOpenMenu('none');
-              }}
-            >
-              揭掉贴纸
-            </button>
-          )}
         </div>
       )}
 
@@ -552,7 +538,7 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({
           type="text"
           className="sticky-title-input"
           value={note.title}
-          placeholder="写个标题..."
+          placeholder="标题..."
           onChange={(e) =>
             onUpdateNote(note.id, { title: e.target.value, updatedAt: Date.now() })
           }
@@ -580,7 +566,7 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({
                   onClick={() => handleToggleTodo(line.id)}
                   title={line.done ? '取消完成' : '勾选完成'}
                 >
-                  {line.done && <Check size={11} strokeWidth={3} />}
+                  {line.done && <Check size={10} strokeWidth={3} />}
                 </button>
               )}
 
@@ -591,7 +577,7 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({
                     line.kind === 'todo'
                       ? '待办事项...'
                       : index === 0
-                        ? '随手写点什么，输入「- 」可加勾选框'
+                        ? '输入内容，行首「- 」转待办'
                         : ''
                   }
                   className={`sticky-line-textarea ${
@@ -616,9 +602,9 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({
           type="button"
           className="sticky-add-todo-btn"
           onClick={handleAddTodoLine}
-          title="新增一条可勾选的待办"
+          title="新增一条待办"
         >
-          <CheckSquare size={12} />
+          <CheckSquare size={11.5} />
           <span>加待办</span>
         </button>
 
@@ -629,7 +615,7 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({
             }`}
           >
             {completedTodos === todos.length
-              ? `DONE ✓`
+              ? `DONE`
               : `${completedTodos}/${todos.length}`}
           </span>
         )}
@@ -641,7 +627,7 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({
         onPointerMove={handleResizePointerMove}
         onPointerUp={handleResizePointerUp}
         onPointerCancel={handleResizePointerUp}
-        title="拖动折角调整便签尺寸"
+        title="拖动折角调整尺寸"
       />
     </article>
   );
